@@ -15,7 +15,7 @@ There is no set yet. Until one arrives, the README's §"On a forge other than Gi
 The seed has no runner for other forges, so a set is that adopter's experience, as the README's table is. The seed lints what it can:
 
 - `actionlint` runs on `forges/*/workflows/` in the workflow-lint job, so put only GitHub-Actions-compatible workflow files there (Gitea Actions and Forgejo Actions mostly are). A forge with another syntax keeps its CI file elsewhere in its set (for GitLab, `forges/gitlab/.gitlab-ci.yml`), where `actionlint` does not read it.
-- Every YAML file in a set must parse, whatever forge syntax it follows (`.github/scripts/parse-yaml.py`, in the same job). Tags a forge defines, such as GitLab's `!reference`, are accepted, not interpreted.
+- Every YAML file in a set must parse, whatever forge syntax it follows (`.github/scripts/parse-yaml.py`, in the same job). Tags a forge defines, such as GitLab's `!reference`, are accepted, not interpreted; a duplicate key is an error, as it is for Gitea and Forgejo.
 - Markdown in a set goes through the same lint and link checks as the rest of the repository.
 
 ## Using a set
