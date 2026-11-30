@@ -2,6 +2,17 @@
 
 ## Status
 
+**Amended 2026-11-30** (maintainer decision, after an outside test case in
+[suirindo/agent-role-contracts#141](https://github.com/suirindo/agent-role-contracts/issues/141)):
+rule 7 also fails closed when a verdict does not list a finding of an
+earlier verdict in the PR's chain (matched by id, with a rule for ids
+that collided in a tie), or when the earlier verdicts cannot be read;
+rule 3 already forbade dropping a finding, but no reader checked. Earlier
+verdicts are read for that check only, never for their decision.
+`schema` stays 1 because schema 1 is not yet released: `docs/VERDICT.md`
+first ships in the next release, so this is part of it. Operationalised in
+`docs/VERDICT.md` rules 3 and 7.
+
 Accepted — 2026-11-27, by maintainer decision on PR #80: (i)–(iv) as
 proposed, (v) option (a), (vi) as proposed, and the disputed-blocker
 addition to `needs-human` confirmed. Proposed 2026-11-23. Drafted from
@@ -84,9 +95,11 @@ says nothing about what the reviewer actually checked.
    authority", so a bot's approval can never satisfy a gate meant for
    humans and widen merge authority.
 7. **An unreadable verdict fails closed.** A reader treats a verdict it
-   cannot parse, whose `schema` it does not know, or whose `decision` is
-   more permissive than its own record allows, as `needs-human`, never as
-   a pass; a stricter decision stands. `schema` goes up on any change to
+   cannot parse, whose `schema` it does not know, that does not list a
+   finding of an earlier verdict in the PR's chain (or whose earlier
+   verdicts it cannot read), or whose `decision` is more permissive than
+   its own record allows, as `needs-human`, never as a
+   pass; a stricter decision stands. `schema` goes up on any change to
    the fields, values or rules.
 8. **Policy stays out.** The verdict records facts; how many iterations
    run before the loop stops, and whether a `validation-only` approval may
@@ -122,7 +135,8 @@ says nothing about what the reviewer actually checked.
   run at once show up as a tie instead of forking silently. It also gives
   the escalation triggers a count of verdicts (re-runs included) to fire on. `head` still carries the
   commit for the staleness and merge checks. The cost: a reviewer must
-  read the PR's earlier verdicts to number its own, and §"Forge
+  read the PR's earlier verdicts to number its own, a reader must read
+  them to check their findings are carried forward, and §"Forge
   operations" has no operation that reads a PR's reviews yet (see
   Consequences). Revised in review on PR #80, which first proposed
   `previous_head` (the head of the superseded verdict) and was shown the
@@ -173,7 +187,9 @@ says nothing about what the reviewer actually checked.
 
 ## Consequences
 
-- **The orchestrator, the ledger and §"Merge authority" read one field.**
+- **The orchestrator, the ledger and §"Merge authority" read one field**,
+  after checking that the verdict carries every earlier verdict's findings
+  (rule 7).
   "The final review approves on the current head" becomes: the PR's
   highest-numbered verdict is `kind: final` (`kind: iteration` in the
   hand-run flow, which has no final pass; `final` is reserved for the
